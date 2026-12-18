@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circuit trilingue – CV datafié</title>
+<style>
+  :root { --encre:#1d2a5b; --gris:#5c6480; --papier:#fdfdf9; --ligne:#dfe4f2; --ES:#d6336c; --EN:#2b8a3e; --FR:#1c4fd6; --DE:#222; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:2rem 1rem 3rem; color:var(--encre); font:16px/1.5 "Segoe UI",system-ui,sans-serif;
+         background:var(--papier) repeating-linear-gradient(var(--papier) 0 23px,var(--ligne) 23px 24px); }
+  main { max-width:1100px; margin:auto; }
+  h1 { margin:0; font-size:2rem; line-height:1.2; }
+  .intro { margin:.4rem 0 1.2rem; max-width:65ch; }
+  .filtres { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.6rem; align-items:center; }
+  .filtres span { min-width:7.5rem; font-weight:600; }
+  button { font:inherit; color:var(--encre); background:#fff; border:2px solid var(--c,var(--encre)); border-radius:4px; padding:.3rem .7rem; cursor:pointer; }
+  button[aria-pressed=true] { background:var(--c,var(--encre)); color:#fff; }
+  :focus-visible { outline:3px solid #f08c00; outline-offset:2px; }
+  .cadre { overflow-x:auto; background:#fff; border:1.5px solid var(--encre); border-radius:6px; margin-top:1rem; }
+  svg { display:block; min-width:900px; width:100%; height:auto; }
+  svg text { fill:var(--encre); font-family:inherit; }
+  .trait { stroke:var(--encre); stroke-width:2.2; fill:none; }
+  .plaque { stroke:var(--encre); stroke-width:5; }
+  .tirets { stroke-dasharray:6 5; }
+  .led { fill:#ffe066; stroke:var(--encre); stroke-width:1.8; }
+  .comp { cursor:pointer; outline:none; }
+  .zone { fill:transparent; }
+  .comp:hover .zone, .comp.actif .zone { fill:#fff3bf; }
+  .comp:focus-visible .zone { stroke:#f08c00; stroke-width:3; }
+  .comp, .fil { transition:opacity .2s; }
+  .pale { opacity:.14; }
+  #detail { background:#fff; border-left:5px solid var(--encre); padding:.8rem 1rem; margin:1rem 0; min-height:7rem; }
+  #detail h2 { margin:0 0 .3rem; font-size:1.2rem; }
+  #detail p { margin:.15rem 0; }
+  .legende { background:#fff; padding:1rem; border:1px solid var(--ligne); }
+  .legende h2 { margin:0 0 .4rem; font-size:1.2rem; }
+  .legende ul { margin:0; padding-left:1.2rem; columns:2 20rem; }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Circuit trilingue</h1>
+  <p class="intro">Mon parcours entre le Honduras et la France, de 2018 à 2026. Choisissez une langue ou une compétence pour voir où elle passe, ou un composant pour lire ses données.</p>
+
+  <div class="filtres" id="f-langues"><span>Langues</span></div>
+  <div class="filtres" id="f-comp"><span>Compétences</span></div>
+
+  <div class="cadre"><svg id="circuit" viewBox="0 0 1050 530" role="group" aria-label="Circuit du parcours, de 2018 à 2026"></svg></div>
+  <section id="detail" aria-live="polite"></section>
+
+  <section class="legende">
+    <h2>Légende</h2>
+    <ul>
+      <li>Puce (rectangle) : emploi</li>
+      <li>Condensateur (deux plaques) : formation</li>
+      <li>Transistor (T1 à T4) : compétence</li>
+      <li>Position et longueur : dates et durée</li>
+      <li>Couleur du fil : langue</li>
+      <li>Point sur un fil : langue utilisée</li>
+      <li>Nombre de pattes : autonomie (1 à 5)</li>
+      <li>Nombre de rayons : plaisir (1 à 5)</li>
+      <li>Bord en pointillé : dates approximatives</li>
+      <li>Flèche : encore en cours (décembre 2026)</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+const LANGUES = {
+  ES: { nom: "Espagnol (langue maternelle)", y: 240, x0: 2018 },
+  EN: { nom: "Anglais (C1)", y: 262, x0: 2018 },
+  FR: { nom: "Français (C1)", y: 284, x0: 2022.67 },
+  DE: { nom: "Allemand (B1)", y: 308, x0: 2026.1, x1: 2026.5 }
+};
+const COMPETENCES = {
+  T1: "Relation client", T2: "Gestion des imprévus",
+  T3: "Outils (Opera, Mews, Office)", T4: "Premiers secours (PSC-1)"
+};
+// debut et fin en années décimales ; "approx" : mois inconnus
+const PARCOURS = [
+  { nom:"Hotel Marriott", type:"emploi", dates:"2018 – 2020 (mois approximatifs)", debut:2018.17, fin:2020, langues:["ES","EN"], autonomie:4, plaisir:4, comp:["T1","T3"], approx:true },
+  { nom:"Xfinity Mobile", type:"emploi", dates:"2020 – 2022 (mois approximatifs)", debut:2020.33, fin:2022.33, langues:["ES","EN"], autonomie:4, plaisir:3, comp:["T1","T2"], approx:true },
+  { nom:"DU FLE", type:"formation", dates:"septembre 2022 – avril 2023", debut:2022.67, fin:2023.33, langues:["FR"], autonomie:2, plaisir:4, comp:[] },
+  { nom:"Licence LEA", type:"formation", dates:"septembre 2023 – mai 2026", debut:2023.67, fin:2026.42, langues:["ES","EN","FR"], autonomie:4, plaisir:3, comp:[] },
+  { nom:"NST-PGL", type:"emploi", dates:"avril – octobre 2024", debut:2024.25, fin:2024.83, langues:["ES","EN","FR"], autonomie:5, plaisir:5, comp:["T1","T2","T4"] },
+  { nom:"Hôtel Botaniste", type:"emploi", dates:"depuis juillet 2026", debut:2026.5, fin:2026.96, langues:["ES","EN","FR"], autonomie:5, plaisir:4, comp:["T1","T3"], cours:true, dehors:true },
+  { nom:"Master NET", type:"formation", dates:"depuis septembre 2026", debut:2026.67, fin:2026.96, langues:["FR"], autonomie:3, plaisir:4, comp:[], cours:true, dehors:true }
+];
+
+const svg = document.getElementById("circuit"), detail = document.getElementById("detail");
+const X = t => 70 + 104 * (t - 2018);
+function el(parent, nom, attrs, texte) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", nom);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (texte) e.textContent = texte;
+  parent.appendChild(e);
+  return e;
+}
+const ligne = (p, x1, y1, x2, y2, cls = "trait", style = "") => el(p, "line", { x1, y1, x2, y2, class: cls, style });
+const mot = (p, x, y, t, taille = 14, ancre = "middle") => el(p, "text", { x, y, "font-size": taille, "font-weight": 600, "text-anchor": ancre }, t);
+
+function led(p, x, y, n, sens) {
+  el(p, "circle", { cx: x, cy: y, r: 8, class: "led" });
+  for (let i = 0; i < n; i++) {
+    const a = (i - (n - 1) / 2) * 0.56, s = Math.sin(a), c = Math.cos(a) * sens;
+    ligne(p, x + 12 * s, y + 12 * c, x + 21 * s, y + 21 * c);
+  }
+}
+function transistor(p, x, y, nom) {
+  el(p, "circle", { cx: x, cy: y, r: 8, class: "trait", style: "stroke-width:1.4" });
+  [[-11,0,-3,0],[-3,-5,-3,5],[-3,-2,4,-6],[4,-6,4,-10],[-3,2,4,6],[4,6,4,10]]
+    .forEach(([a, b, c, d]) => ligne(p, x + a, y + b, x + c, y + d, "trait", "stroke-width:1.4"));
+  mot(p, x, y + 21, nom, 10);
+}
+
+// Décor : pays, axe du temps
+mot(svg, 70, 26, "HONDURAS", 14, "start"); mot(svg, X(2022.62), 26, "FRANCE", 14, "start");
+ligne(svg, X(2022.5), 14, X(2022.5), 480, "trait tirets", "opacity:.45");
+ligne(svg, X(2018), 492, X(2027), 492);
+for (let a = 2018; a <= 2027; a++) { ligne(svg, X(a), 487, X(a), 497); mot(svg, X(a), 514, a, 13); }
+
+// Fils des langues
+for (const [code, l] of Object.entries(LANGUES)) {
+  const g = el(svg, "g", { class: "fil", "data-langue": code }), x1 = X(l.x1 || 2027.15);
+  ligne(g, X(l.x0), l.y, x1, l.y, "", `stroke:var(--${code});stroke-width:4`);
+  if (code === "DE") el(g, "circle", { cx: x1 + 5, cy: l.y, r: 5, style: "fill:#fff;stroke:var(--DE);stroke-width:2" });
+  mot(g, X(l.x0) - 8, l.y + 5, code, 13, "end");
+}
+el(svg, "rect", { x: X(2022.5) - 8, y: 229, width: 16, height: 44, class: "trait" });
+
+// Composants
+PARCOURS.forEach((d, i) => {
+  const emploi = d.type === "emploi", a = X(d.debut), b = X(d.fin), m = (a + b) / 2;
+  const g = el(svg, "g", { class: "comp", tabindex: 0, role: "button", "data-i": i, "aria-label": `${d.nom}, ${d.type}, ${d.dates}` });
+  const haut = emploi ? 132 : 356, bas = emploi ? 192 : 400;
+  el(g, "rect", { x: a, y: haut, width: b - a, height: bas - haut, class: "zone" });
+  d.langues.forEach((c, k) => {
+    const x = a + (b - a) * (k + 1) / (d.langues.length + 1), y = LANGUES[c].y;
+    ligne(g, x, emploi ? bas : haut, x, y, "", `stroke:var(--${c});stroke-width:2.6`);
+    el(g, "circle", { cx: x, cy: y, r: 5, style: `fill:var(--${c})` });
+  });
+  if (emploi) {
+    ligne(g, a, haut, b, haut); ligne(g, a, bas, b, bas);
+    ligne(g, a, haut, a, bas, d.approx ? "trait tirets" : "trait");
+    if (!d.cours) ligne(g, b, haut, b, bas, d.approx ? "trait tirets" : "trait");
+  } else { ligne(g, a, haut, b, haut, "plaque"); ligne(g, a, bas, b, bas, "plaque"); }
+  if (d.cours) mot(g, b + 3, (haut + bas) / 2 + 6, ">", 18, "start");
+  for (let k = 1; k <= d.autonomie; k++) {
+    const x = a + (b - a) * k / (d.autonomie + 1);
+    emploi ? ligne(g, x, haut - 10, x, haut, "trait", "stroke-width:3") : ligne(g, x, bas, x, bas + 12, "trait", "stroke-width:3");
+  }
+  if (!d.dehors) mot(g, m, (haut + bas) / 2 + 5, d.nom, b - a < 70 ? 12 : 14);
+  else if (emploi) mot(g, a - 8, (haut + bas) / 2 + 5, d.nom, 14, "end");
+  else mot(g, 1042, 472, d.nom, 14, "end");
+  led(g, m, emploi ? 58 : 426, d.plaisir, emploi ? -1 : 1);
+  d.comp.forEach((c, k) => transistor(g, m + (k - (d.comp.length - 1) / 2) * 26, 88, c));
+  ["pointerenter", "focus", "click"].forEach(ev => g.addEventListener(ev, () => montrer(i)));
+  g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); montrer(i); } });
+});
+
+function ecrire(titre, lignes) {
+  detail.replaceChildren();
+  const h = document.createElement("h2"); h.textContent = titre; detail.append(h);
+  lignes.forEach(t => { const p = document.createElement("p"); p.textContent = t; detail.append(p); });
+}
+function montrer(i) {
+  const d = PARCOURS[i];
+  document.querySelectorAll(".comp").forEach(c => c.classList.toggle("actif", +c.dataset.i === i));
+  const l = [`${d.type === "emploi" ? "Emploi" : "Formation"}, ${d.dates}`,
+    `Langues : ${d.langues.map(c => LANGUES[c].nom).join(", ")}`,
+    `Autonomie : ${d.autonomie}/5. Plaisir : ${d.plaisir}/5.`];
+  if (d.comp.length) l.push(`Compétences : ${d.comp.map(c => COMPETENCES[c]).join(", ")}`);
+  ecrire(d.nom, l);
+}
+const accueil = () => ecrire("Aucun composant choisi", ["Passez sur un composant, touchez-le ou utilisez la touche Tab."]);
+
+let filtre = null;
+function filtrer(code) {
+  filtre = filtre === code ? null : code;
+  const langue = filtre in LANGUES;
+  document.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.code === filtre));
+  const lie = d => (langue ? d.langues : d.comp).includes(filtre);
+  document.querySelectorAll(".comp").forEach(c => { c.classList.remove("actif"); c.classList.toggle("pale", !!filtre && !lie(PARCOURS[c.dataset.i])); });
+  document.querySelectorAll(".fil").forEach(f => f.classList.toggle("pale", !!filtre && langue && f.dataset.langue !== filtre));
+  if (!filtre) return accueil();
+  const noms = PARCOURS.filter(lie).map(d => d.nom);
+  ecrire(langue ? LANGUES[filtre].nom : COMPETENCES[filtre],
+    [noms.length ? `Présent dans : ${noms.join(", ")}.` : "Ce fil n'est relié à aucun emploi ni à aucune formation du circuit."]);
+}
+function bouton(zone, code, texte, couleur) {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.code = code; b.textContent = texte; b.setAttribute("aria-pressed", "false");
+  if (couleur) b.style.setProperty("--c", `var(--${code})`);
+  b.onclick = () => filtrer(code);
+  document.getElementById(zone).append(b);
+}
+for (const c in LANGUES) bouton("f-langues", c, LANGUES[c].nom, true);
+for (const c in COMPETENCES) bouton("f-comp", c, `${c} ${COMPETENCES[c]}`);
+accueil();
+</script>
+</body>
+</html>
